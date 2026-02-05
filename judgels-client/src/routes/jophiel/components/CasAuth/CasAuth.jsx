@@ -10,8 +10,9 @@ export default function CasAuth() {
   }
 
   const handleCasLogin = () => {
-    // Redirect to backend CAS login endpoint
-    window.location.href = `${APP_CONFIG.apiUrl}/login/cas`;
+    // Redirect to backend CAS login endpoint (not API route, direct backend route)
+    const baseUrl = APP_CONFIG.apiUrl.replace('/api/v2', '');
+    window.location.href = `${baseUrl}/login/cas`;
   };
 
   return (
