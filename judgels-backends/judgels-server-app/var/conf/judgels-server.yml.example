@@ -55,6 +55,17 @@ judgels:
 #    password: guest
 
 jophiel:
+#  auth:
+#    # Google OAuth authentication (optional)
+#    google:
+#      clientId: <your-google-client-id>
+#
+#    # CAS SSO authentication (optional)
+#    cas:
+#      serverUrl: https://cas.ipb.ac.id/cas
+#      serviceUrl: http://localhost:9101
+#      protocolVersion: CAS30
+
   userResetPassword:
     enabled: false
     requestEmailTemplate:
