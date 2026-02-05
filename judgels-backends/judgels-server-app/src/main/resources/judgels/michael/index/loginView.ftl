@@ -8,6 +8,16 @@
     <@forms.submit>Log in</@forms.submit>
   </@forms.form>
 
+  <#if hasCasAuth>
+    <br>
+    <div style="text-align: center;">
+      <p style="margin: 10px 0;"><strong>OR</strong></p>
+      <a href="/login/cas" class="btn btn-primary" style="width: 100%;">
+        Log in with IPB SSO
+      </a>
+    </div>
+  </#if>
+
   <#if hasGoogleAuth>
     <br>
     <br>

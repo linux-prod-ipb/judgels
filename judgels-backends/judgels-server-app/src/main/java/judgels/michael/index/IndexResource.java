@@ -10,6 +10,7 @@ import jakarta.ws.rs.FormParam;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Cookie;
 import jakarta.ws.rs.core.NewCookie;
@@ -19,6 +20,7 @@ import java.net.URI;
 import java.time.Duration;
 import java.util.Date;
 import java.util.Optional;
+import judgels.contrib.jophiel.auth.cas.CasAuth;
 import judgels.contrib.jophiel.auth.google.GoogleAuth;
 import judgels.contrib.jophiel.user.registration.UserRegistrationEmailStore;
 import judgels.jophiel.api.session.Session;
@@ -33,6 +35,7 @@ import judgels.michael.template.HtmlTemplate;
 public class IndexResource extends BaseResource {
     private static final String POST_LOGIN_URL = "/problems";
 
+    @Inject protected Optional<CasAuth> casAuth;
     @Inject protected Optional<GoogleAuth> googleAuth;
     @Inject protected SessionStore sessionStore;
     @Inject protected UserStore userStore;
@@ -61,7 +64,7 @@ public class IndexResource extends BaseResource {
         HtmlTemplate template = newTemplate();
         template.setContentLayoutClassName("login-layout");
         template.setTitle("Log in");
-        return new LoginView(template, form, googleAuth.isPresent());
+        return new LoginView(template, form, googleAuth.isPresent(), casAuth.isPresent());
     }
 
     @POST
@@ -113,6 +116,60 @@ public class IndexResource extends BaseResource {
                         false,
                         true))
                 .build();
+    }
+
+    @GET
+    @Path("/login/cas")
+    public Response casLogin(@Context UriInfo uriInfo) {
+        if (!casAuth.isPresent()) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        String serviceUrl = uriInfo.getBaseUri().toString() + "login/cas/callback";
+        String casLoginUrl = casAuth.get().getLoginUrl(serviceUrl);
+        return Response.seeOther(URI.create(casLoginUrl)).build();
+    }
+
+    @GET
+    @Path("/login/cas/callback")
+    @UnitOfWork
+    public Response casCallback(
+            @QueryParam("ticket") String ticket,
+            @Context UriInfo uriInfo) {
+        if (!casAuth.isPresent() || ticket == null) {
+            return Response.seeOther(URI.create("/login")).build();
+        }
+
+        try {
+            String serviceUrl = uriInfo.getBaseUri().toString() + "login/cas/callback";
+            CasAuth.CasUserInfo userInfo = casAuth.get().validateTicket(ticket, serviceUrl);
+
+            // Try to find user by username
+            Optional<User> maybeUser = userStore.getUserByUsername(userInfo.getUsername());
+
+            if (!maybeUser.isPresent()) {
+                // User doesn't exist - could auto-create or redirect to error
+                // For now, redirect to login with error
+                return Response.seeOther(URI.create("/login?error=user_not_found")).build();
+            }
+
+            User user = maybeUser.get();
+            Session session = sessionStore.createSession(SessionTokenGenerator.newToken(), user.getJid());
+
+            return Response
+                    .seeOther(URI.create(POST_LOGIN_URL))
+                    .cookie(new NewCookie(
+                            "JUDGELS_TOKEN",
+                            session.getToken(),
+                            "/",
+                            uriInfo.getBaseUri().getHost(),
+                            null,
+                            (int) Duration.ofDays(7).getSeconds(),
+                            false,
+                            true))
+                    .build();
+        } catch (Exception e) {
+            return Response.seeOther(URI.create("/login?error=cas_auth_failed")).build();
+        }
     }
 
     @POST

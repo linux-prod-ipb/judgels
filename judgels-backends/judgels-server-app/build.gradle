@@ -14,6 +14,7 @@ dependencies {
     implementation "com.google.dagger:dagger:$daggerVersion"
     implementation "com.google.api-client:google-api-client:$googleApiClientVersion"
     implementation "com.google.guava:guava:$guavaVersion"
+    implementation "org.jasig.cas.client:cas-client-core:$casClientVersion"
     implementation "commons-io:commons-io:2.4"
     implementation "org.apache.commons:commons-email:$apacheCommonsEmailVersion"
     implementation "org.apache.commons:commons-lang3:$apacheCommonsLang3Version"
