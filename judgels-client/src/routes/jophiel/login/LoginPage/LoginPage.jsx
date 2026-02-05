@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 
 import { Card } from '../../../../components/Card/Card';
 import { SingleColumnLayout } from '../../../../components/SingleColumnLayout/SingleColumnLayout';
+import CasAuth from '../../components/CasAuth/CasAuth';
 import GoogleAuth from '../../components/GoogleAuth/GoogleAuth';
 import LoginForm from '../LoginForm/LoginForm';
 
@@ -21,6 +22,7 @@ export default function LoginPage() {
     return (
       <SingleColumnLayout>
         <Card title="Log in" className="card-login">
+          <CasAuth />
           <GoogleAuth onToggleInternalAuth={toggleInternalAuth} />
           {state.isInternalAuthEnabled && <LoginForm onSubmit={onLogIn} />}
         </Card>
